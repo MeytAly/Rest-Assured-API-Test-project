@@ -1,6 +1,7 @@
 package com.project.api.tests;
 
 import com.project.api.base.BaseTest;
+import com.project.api.config.TestConfig;
 import com.project.api.models.PostPayload;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -46,7 +47,7 @@ class PostApiRegressionTest extends BaseTest {
         response.then()
             .spec(defaultResponseSpec)
             .statusCode(200)
-            .time(lessThan(2000L))
+            .time(lessThan(TestConfig.maxResponseTimeMs()))
             .body("id", equalTo(1))
             .body("userId", equalTo(1))
             .body("title", not(emptyOrNullString()));
@@ -80,7 +81,7 @@ class PostApiRegressionTest extends BaseTest {
         response.then()
             .spec(defaultResponseSpec)
             .statusCode(201)
-            .time(lessThan(2500L))
+            .time(lessThan(TestConfig.maxResponseTimeMs()))
             .body("id", notNullValue())
             .body("title", equalTo(newPost.getTitle()))
             .body("body", equalTo(newPost.getBody()))
@@ -102,8 +103,9 @@ class PostApiRegressionTest extends BaseTest {
 
         printResponse(response, 404, Set.of());
         response.then()
+            .spec(defaultResponseSpec)
             .statusCode(404)
-            .time(lessThan(2000L));
+            .time(lessThan(TestConfig.maxResponseTimeMs()));
         printTestPassed(3);
     }
 
