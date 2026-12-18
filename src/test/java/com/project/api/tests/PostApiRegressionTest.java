@@ -34,7 +34,7 @@ class PostApiRegressionTest extends BaseTest {
     @Test
     @Order(1)
     @DisplayName("GET /posts/{id} - Kayıt detayı, status code ve yanıt süresi kontrolü")
-    void shouldGetPostByIdSuccessfully() throws JsonProcessingException {
+    void shouldGetPostByIdSuccessfully() {
         printTestHeader(1, "GET /posts/1 - Kayıt detayını getir");
         printExpectedValue("Aranan kayıt ID'si", "1");
         Response response = given()
@@ -57,7 +57,7 @@ class PostApiRegressionTest extends BaseTest {
     @Test
     @Order(2)
     @DisplayName("POST /posts - JSON request body ile yeni kayıt oluşturma kontrolü")
-    void shouldCreateNewPostWithJsonBody() throws JsonProcessingException {
+    void shouldCreateNewPostWithJsonBody() {
         printTestHeader(2, "POST /posts - Yeni kayıt oluştur");
         PostPayload newPost = new PostPayload(
                 "Otomatik Regresyon Testi",
@@ -85,14 +85,14 @@ class PostApiRegressionTest extends BaseTest {
             .body("id", notNullValue())
             .body("title", equalTo(newPost.getTitle()))
             .body("body", equalTo(newPost.getBody()))
-            .body("userId", equalTo(10));
+            .body("userId", equalTo(newPost.getUserId()));
         printTestPassed(2);
     }
 
     @Test
     @Order(3)
     @DisplayName("GET /posts/{id} - Olmayan kayıt için 404 negatif regresyon kontrolü")
-    void shouldReturn404WhenPostDoesNotExist() throws JsonProcessingException {
+    void shouldReturn404WhenPostDoesNotExist() {
         printTestHeader(3, "GET /posts/999999 - Olmayan kaydı kontrol et");
         printExpectedValue("Aranan kayıt ID'si", "999999");
         Response response = given()
@@ -121,8 +121,7 @@ class PostApiRegressionTest extends BaseTest {
         System.out.printf("%s%s:%s %s%s%s%n", ANSI_PURPLE, label, ANSI_RESET, ANSI_BLUE, value, ANSI_RESET);
     }
 
-    private static void printResponse(Response response, int expectedStatusCode, Set<String> expectedFields)
-            throws JsonProcessingException {
+    private static void printResponse(Response response, int expectedStatusCode, Set<String> expectedFields) {
         int actualStatusCode = response.statusCode();
         String statusColor = actualStatusCode >= 400 ? ANSI_RED : ANSI_GREEN;
         System.out.printf(
@@ -134,8 +133,34 @@ class PostApiRegressionTest extends BaseTest {
                 expectedStatusCode,
                 ANSI_RESET
         );
+        System.out.printf(
+                "Yanıt süresi: %s%d ms%s (beklenen üst sınır: %s%d ms%s)%n",
+                ANSI_BLUE,
+                response.time(),
+                ANSI_RESET,
+                ANSI_BLUE,
+                TestConfig.maxResponseTimeMs(),
+                ANSI_RESET
+        );
 
-        JsonNode responseBody = OBJECT_MAPPER.readTree(response.asString());
+        String rawResponse = response.asString();
+        if (rawResponse == null || rawResponse.isBlank()) {
+            System.out.printf("%sYanıt gövdesi boş.%s%n", statusColor, ANSI_RESET);
+            return;
+        }
+
+        final JsonNode responseBody;
+        try {
+            responseBody = OBJECT_MAPPER.readTree(rawResponse);
+        } catch (JsonProcessingException exception) {
+            System.out.printf(
+                    "%sGeçerli JSON değil. Ham yanıt:%s%n%s%n",
+                    ANSI_RED,
+                    ANSI_RESET,
+                    rawResponse
+            );
+            return;
+        }
         if (responseBody == null) {
             System.out.printf("%sYanıt gövdesi boş.%s%n", statusColor, ANSI_RESET);
             return;

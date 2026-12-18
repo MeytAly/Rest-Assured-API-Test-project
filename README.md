@@ -12,10 +12,10 @@ Bu proje, REST API uç noktalarını otomatik olarak doğrulayan bir regresyon t
 ```text
 src/test/java/com/project/api/
   base/     Ortak test ve istek/yanıt yapılandırması
+  config/   Test yapılandırma yönetimi (TestConfig.java)
   models/   İstek verileri için POJO
   tests/    API regresyon senaryoları
 src/test/resources/  Test yapılandırması
-presentation/        Ek sunum materyali
 ```
 
 ## Çalıştırma
